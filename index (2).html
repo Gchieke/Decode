@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Decode — Gen Z Translator</title>
+<meta name="description" content="Decode — Gen Z Translator. Understand Gen Z slang & abbreviations: plain-English meanings, tone, and how to respond. For educators and youth leaders.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decode">
+<meta property="og:title" content="Decode — Gen Z Translator">
+<meta property="og:description" content="Understand Gen Z slang & abbreviations: plain-English meanings, tone, and how to respond. For educators and youth leaders.">
+<meta property="og:url" content="https://decode-y7qw.onrender.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Decode — Gen Z Translator">
+<meta name="twitter:description" content="Understand Gen Z slang & abbreviations: plain-English meanings, tone, and how to respond. For educators and youth leaders.">
 <style>
   body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#222}
   .wrap{max-width:720px;margin:0 auto;padding:20px}
@@ -18,6 +27,8 @@
   .reply{background:#f0fdf4;border-left:4px solid #16a34a}
   .alert{background:#fff1f2;border-left:4px solid #dc2626}
   .chips span{display:inline-block;background:#e5e7ff;border-radius:999px;padding:4px 10px;margin:3px;cursor:pointer;font-size:.9em}
+  .actions button{margin-right:8px}
+  .actions .share{background:#fff;color:#4f46e5;border:2px solid #4f46e5}
 </style>
 </head>
 <body>
@@ -165,11 +176,43 @@ const REPLIES = {
 
 function fill(el){ document.getElementById("input").value = el.textContent; translateText(); }
 
+let lastResultText = "";
+
+async function copyText(t){
+  if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return; }
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+}
+
+async function copyResult(btn){
+  if(!lastResultText) return;
+  try {
+    await copyText(lastResultText);
+    const old = btn.textContent;
+    btn.textContent = "Copied ✓";
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  } catch(e) { /* clipboard unavailable */ }
+}
+
+async function shareResult(){
+  if(!lastResultText) return;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Decode — Gen Z Translator", text: lastResultText, url: location.href }); return; }
+    catch(e) { if (e && e.name === "AbortError") return; }
+  }
+  const btn = document.getElementById("shareBtn");
+  copyResult(btn);
+}
+
 function esc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 
 function translateText(){
   const raw = document.getElementById("input").value;
   const out = document.getElementById("out"); out.innerHTML = "";
+  lastResultText = "";
   if(!raw.trim()) return;
 
   let text = raw.toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?;:"()]/g," ").replace(/\s+/g," ").trim();
@@ -199,7 +242,17 @@ function translateText(){
   });
   const flagged = found.find(d => d.flag);
   const tone = (flagged || found[0]).tone;
-  html += `<div class="card ${flagged ? 'alert' : 'reply'}"><b>How you might respond:</b><p>${REPLIES[tone] || REPLIES.default}</p></div>`;
+  const replyText = REPLIES[tone] || REPLIES.default;
+  html += `<div class="card ${flagged ? 'alert' : 'reply'}"><b>How you might respond:</b><p>${replyText}</p></div>`;
+
+  const plain = [];
+  if(!isQuestion) plain.push(`Plain English: ${text}`);
+  found.forEach(d => plain.push(`${d.term} — ${d.m} (tone: ${d.tone})`));
+  plain.push(`How you might respond: ${replyText}`);
+  plain.push(`— via Decode, the Gen Z Translator: ${location.href}`);
+  lastResultText = plain.join("\n");
+
+  html += `<div class="card actions"><button onclick="copyResult(this)">Copy result</button><button id="shareBtn" class="share" onclick="shareResult()">Share</button></div>`;
   out.innerHTML = html;
 }
 
