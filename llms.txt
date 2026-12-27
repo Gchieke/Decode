@@ -1,0 +1,13 @@
+# Decode
+
+> Decode — Gen Z Translator. Understand Gen Z slang & abbreviations: plain-English meanings, tone, and how to respond. For educators and youth leaders.
+
+Publisher: Bit-SiTech LLC. Contact: hello@bitsitech.com.
+
+## Key facts
+- Translates Gen Z slang and abbreviations into plain English with tone and a suggested response.
+- Built for educators and youth leaders.
+- Free on the web.
+
+## Key pages
+- Home: https://decode-y7qw.onrender.com/
